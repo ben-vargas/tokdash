@@ -274,7 +274,19 @@ surfaces the exit code and stderr tail for you.
 
 **SSH setup.** The fetcher always calls SSH with `-o BatchMode=yes` (never prompt for a password — a
 prompt would hang) and `-o ConnectTimeout=10`, so set up key-based auth for each alias in
-`~/.ssh/config` first.
+`~/.ssh/config` first. Unified refreshes run their discovery and `--config` tempfile helper under
+`sh -c` and then invoke `ccusageCmd` via the remote login shell (`$0`), so `sh`, `bash`, `zsh`,
+`tcsh`, and `csh` login shells all work with shell-native `ccusageCmd` prefixes.
+
+**Antigravity & T3 Code discovery.** `ccusage` scans the standard `~/.gemini/antigravity*` and
+`~/.config/antigravity` roots by default. On hosts that also have T3 Code Antigravity sessions under
+`~/.t3/userdata/providers/antigravity/*/antigravity-acp/conversations`, TokDash automatically appends
+them to `ANTIGRAVITY_DATA_DIR` while preserving ccusage's six default roots (or any non-blank
+`ANTIGRAVITY_DATA_DIR` already exported in the host environment). To override Antigravity roots
+explicitly for a host, prefix that host's `ccusageCmd` with `ANTIGRAVITY_DATA_DIR=/path/a,/path/b …`.
+If a host's `ccusageCmd` overrides or unsets `HOME` (or switches users via `sudo`/`su`/`doas`),
+TokDash skips login-home discovery and leaves discovery to `ccusage` under the command's effective
+environment.
 
 **Clean streams.** `bunx` prints "Resolving dependencies…" and npm prints "npm notice" nags to
 **stderr** on every run. TokDash captures stdout and stderr **separately** (it never uses `2>&1`, which

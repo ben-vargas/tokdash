@@ -181,6 +181,11 @@ describe("/api/config", () => {
       message: "reserved",
     },
     {
+      label: "reserved antigravity agent",
+      sources: [{ type: "pi-jsonl", agent: "antigravity", path: "/tmp/ag" }],
+      message: "reserved",
+    },
+    {
       label: "duplicate agent",
       sources: [
         { type: "pi-jsonl", agent: "omp", path: "/tmp/a" },

@@ -13,10 +13,10 @@ import type { DatePreset } from "./types";
 /* ------------------------------------------------------------------ */
 
 /**
- * The 15 harnesses ccusage v20 can detect (PROMPT.md §2.2). Agents observed
- * in data but NOT listed here are still aggregated and surfaced as chips
- * (degrade-with-warning) — but per-agent subcommands are only ever executed
- * for names on this list (command-construction safety).
+ * The 20 harnesses ccusage v20.1+ can detect. Agents observed in data but NOT
+ * listed here are still aggregated and surfaced as chips (degrade-with-warning)
+ * — built-ins on this list are recognized without `unknown-agent` warnings and
+ * reserved against `extraSources` name collisions.
  */
 export const KNOWN_HARNESSES = [
   "claude",
@@ -25,20 +25,40 @@ export const KNOWN_HARNESSES = [
   "amp",
   "droid",
   "codebuff",
+  "cline",
   "hermes",
   "pi",
   "goose",
   "kilo",
   "copilot",
   "gemini",
+  "antigravity",
   "kimi",
   "qwen",
   "openclaw",
+  "grok",
+  "zcode",
+  "dsh",
 ] as const;
 
 export type KnownHarness = (typeof KNOWN_HARNESSES)[number];
 
 export const KNOWN_HARNESS_SET: ReadonlySet<string> = new Set(KNOWN_HARNESSES);
+
+/**
+ * Default Antigravity data roots under `$HOME`, mirroring ccusage's
+ * `DEFAULT_ANTIGRAVITY_ROOTS` in `rust/adapters/antigravity/src/paths.rs`.
+ * Used by the fetch command prelude so exporting `ANTIGRAVITY_DATA_DIR` for
+ * discovered T3 Code roots preserves all built-in roots.
+ */
+export const DEFAULT_ANTIGRAVITY_ROOTS = [
+  ".gemini/antigravity",
+  ".gemini/antigravity-cli",
+  ".gemini/antigravity-ide",
+  ".gemini/antigravity-backup",
+  ".gemini/antigravity-acp",
+  ".config/antigravity",
+] as const;
 
 /* ------------------------------------------------------------------ */
 /* Validation regexes (§3.1)                                           */

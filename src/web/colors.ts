@@ -1,6 +1,6 @@
 /**
  * Categorical color system — design brief §2. Three independent palettes:
- * hosts (config-owned, arrive via HostRef.color), harnesses (fixed 8 + 2
+ * hosts (config-owned, arrive via HostRef.color), harnesses (fixed + 2
  * overflow), models (ranked ramp by cost). Never hash names to colors.
  */
 
@@ -21,6 +21,9 @@ export const HARNESS_COLORS: Readonly<Record<string, string>> = {
   // against its legend neighbors hermes/opencode on both surfaces — worst
   // adjacent CVD pair stays the pre-existing codex↔droid, not omp.
   omp: "#2eb873",
+  // Indigo: fills the hue gap between codex and opencode (L* 57.3, 3.47:1 on
+  // white, 5.39:1 on dark --bg).
+  antigravity: "#7f7cf0",
 };
 
 /** Overflow pair for unknown harnesses — muted on purpose (brief §2.2). */
