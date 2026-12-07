@@ -1,6 +1,7 @@
 /** Unified envelope normalization, hostile-input handling, and row contracts. */
 
 import { describe, expect, test } from "bun:test";
+import { KNOWN_HARNESSES } from "../src/shared/constants";
 import {
   normalizeCcusageTotals,
   normalizeUnifiedDailyRow,
@@ -188,6 +189,138 @@ describe("parseUnifiedEnvelope", () => {
         (w) => w.code === "unknown-agent" && w.context?.["agent"] === "warpspeed",
       ),
     ).toHaveLength(1);
+  });
+
+  test("accepts all 20 ccusage v20.1 built-in harnesses (incl. antigravity) without unknown-agent warnings", () => {
+    expect(KNOWN_HARNESSES).toHaveLength(20);
+    const expectedSorted = [...KNOWN_HARNESSES].sort();
+    const envelope = {
+      daily: [
+        {
+          period: "2026-12-07",
+          agent: "all",
+          inputTokens: 4000,
+          outputTokens: 800,
+          cacheCreationTokens: 0,
+          cacheReadTokens: 20000,
+          totalTokens: 26000, // includes 1200 reasoning tokens
+          totalCost: 10.0,
+          metadata: { agents: [...KNOWN_HARNESSES] },
+          modelsUsed: ["gemini-4-neon"],
+          modelBreakdowns: [
+            {
+              modelName: "gemini-4-neon",
+              cost: 10.0,
+              inputTokens: 4000,
+              outputTokens: 800,
+              cacheCreationTokens: 0,
+              cacheReadTokens: 20000,
+            },
+          ],
+          agents: KNOWN_HARNESSES.map((agent) => ({
+            agent,
+            inputTokens: 200,
+            outputTokens: 40,
+            cacheCreationTokens: 0,
+            cacheReadTokens: 1000,
+            totalTokens: 1300, // authoritative total > 4-class sum (1240)
+            totalCost: 0.5,
+            modelsUsed: agent === "antigravity" ? ["gemini-4-neon"] : [],
+            modelBreakdowns:
+              agent === "antigravity"
+                ? [
+                    {
+                      modelName: "gemini-4-neon",
+                      cost: 0.5,
+                      inputTokens: 200,
+                      outputTokens: 40,
+                      cacheCreationTokens: 0,
+                      cacheReadTokens: 1000,
+                    },
+                  ]
+                : [],
+          })),
+        },
+      ],
+      monthly: [
+        {
+          period: "2026-12",
+          agent: "all",
+          inputTokens: 4000,
+          outputTokens: 800,
+          cacheCreationTokens: 0,
+          cacheReadTokens: 20000,
+          totalTokens: 26000,
+          totalCost: 10.0,
+          metadata: { agents: [...KNOWN_HARNESSES] },
+          modelsUsed: ["gemini-4-neon"],
+          modelBreakdowns: [],
+        },
+      ],
+      session: KNOWN_HARNESSES.map((agent, idx) => ({
+        agent,
+        period: `sess-${idx}`,
+        inputTokens: 200,
+        outputTokens: 40,
+        cacheCreationTokens: 0,
+        cacheReadTokens: 1000,
+        totalTokens: 1300,
+        totalCost: 0.5,
+        modelsUsed: agent === "antigravity" ? ["gemini-4-neon"] : [],
+        modelBreakdowns:
+          agent === "antigravity"
+            ? [
+                {
+                  modelName: "gemini-4-neon",
+                  cost: 0.5,
+                  inputTokens: 200,
+                  outputTokens: 40,
+                  cacheCreationTokens: 0,
+                  cacheReadTokens: 1000,
+                },
+              ]
+            : [],
+        metadata:
+          agent === "antigravity"
+            ? { lastActivity: "2026-12-07T19:00:00.000Z" }
+            : null,
+      })),
+      totals: {
+        inputTokens: 4000,
+        outputTokens: 800,
+        cacheCreationTokens: 0,
+        cacheReadTokens: 20000,
+        totalTokens: 26000,
+        totalCost: 10.0,
+      },
+    };
+
+    const { value, warnings } = unwrap(
+      parseUnifiedEnvelope(JSON.stringify(envelope)),
+    );
+    expect(warnings).toEqual([]);
+    expect(value.agents).toEqual(expectedSorted);
+    expect(value.agentDaily["antigravity"]?.[0]).toEqual(
+      expect.objectContaining({
+        agent: "antigravity",
+        date: "2026-12-07",
+        cost: 0.5,
+        totalTokens: 1300,
+        modelsUsed: ["gemini-4-neon"],
+        modelBreakdowns: [
+          expect.objectContaining({ modelName: "gemini-4-neon", cost: 0.5 }),
+        ],
+      }),
+    );
+    const agSession = value.sessions.find((s) => s.agent === "antigravity");
+    expect(agSession).toEqual(
+      expect.objectContaining({
+        agent: "antigravity",
+        totalTokens: 1300,
+        lastActivity: "2026-12-07T19:00:00.000Z",
+        projectPath: null,
+      }),
+    );
   });
 
   test("rejects malformed JSON and incomplete envelopes", () => {

@@ -125,8 +125,8 @@ This is a **cost dashboard**: more spend is bad.
 One accent. It is used for: focus rings, links, the active date-preset segment, toggle/switch "on"
 tracks, primary buttons, text-input focus borders, the refresh button spinner. It is **never** a
 chart series, chip identity, or badge color. Data identity comes exclusively from the categorical
-system in §2. (The accent is intentionally a clear azure — distinct in hue from all three host
-colors and all eight harness colors.)
+system in §2. (The accent is intentionally a clear azure — distinct in hue from the host and
+harness palettes.)
 
 ---
 
@@ -152,23 +152,25 @@ User-added hosts supply their own hex (config-validated). Never recolor, never t
 same hex is used in dark and light (all three sit at L* ~65–75 and pass as fills on both themes;
 chip text handling in §6.1 keeps labels legible).
 
-### 2.2 Harnesses — fixed 8 + 2 overflow
+### 2.2 Harnesses — fixed + 2 overflow
 
-Fixed assignments, identical on both themes, chosen at L* ~60–72 so they work as bar fills on
+Fixed assignments, identical on both themes, chosen around L* ~60–72 so they work as bar fills on
 `#131211` and `#ffffff` alike. These are constants (`HARNESS_COLORS` in the web layer):
 
-| harness  | color     | note |
-|----------|-----------|------|
-| claude   | `#d97757` | clay |
-| codex    | `#5da9e9` | steel blue |
-| hermes   | `#e0709e` | rose |
-| pi       | `#9dc45f` | lime |
-| droid    | `#4cc9e0` | cyan |
-| opencode | `#c084e8` | orchid |
-| gemini   | `#e8c268` | gold |
-| amp      | `#5fbf9a` | emerald |
+| harness     | color     | note |
+|-------------|-----------|------|
+| claude      | `#d97757` | clay |
+| codex       | `#5da9e9` | steel blue |
+| hermes      | `#e0709e` | rose |
+| pi          | `#9dc45f` | lime |
+| droid       | `#4cc9e0` | cyan |
+| opencode    | `#c084e8` | orchid |
+| gemini      | `#e8c268` | gold |
+| amp         | `#5fbf9a` | sage emerald |
+| omp         | `#2eb873` | emerald |
+| antigravity | `#7f7cf0` | indigo (L* 57.3, slightly below 60 for stronger light-surface contrast and separation from `codex`/`opencode`) |
 
-**Overflow (+2):** any harness not in this table (ccusage detects up to 15; unknown names pass
+**Overflow (+2):** any harness not in this table (ccusage detects up to 20; unknown names pass
 through the data layer) gets `--cat-unknown-a: #8a837a` or `--cat-unknown-b: #6f7d8c`, assigned by
 alternating in ascending name order of the unknown harnesses present. Deterministic within a
 dataset, muted on purpose — unknowns should read as background players.
